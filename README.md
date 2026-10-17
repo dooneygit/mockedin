@@ -1,36 +1,18 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MockedIn
 
-## Getting Started
+MockedIn is a web app for creating an editable mock LinkedIn profile — no account, no sign-up, no real network involved. It's a mockup tool: type over a realistic profile template and shape it into whatever you need. Make memes, your dream profile, and whatever else you'd like.
 
-First, run the development server:
+## What you can do
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Edit everything inline** — name, headline, location, about section, follower/connection counts — just click the text and type.
+- **Upload a banner and profile photo**, or leave the defaults in place.
+- **Add experience and education entries**, each with a role/company or school/field, a date range, and a description.
+- **Set company and school logos** by uploading an image or searching for a real brand's logo (powered by [Logo.dev](https://logo.dev)) — picking a result also fills in the company/school name.
+- **Add fake activity** in the form of comments on a post, to round out the profile.
+- **Toggle follower/connection visibility** independently to match the look you're going for.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Everything lives only in the browser — there's no backend storage, no login, and nothing is saved or shared unless you take a screenshot or export the page yourself.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Why
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Useful for mockups, demos, memes, presentations, or just previewing "what would this profile look like" without touching a real LinkedIn account.
