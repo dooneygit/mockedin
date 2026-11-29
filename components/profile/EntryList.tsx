@@ -13,6 +13,7 @@ export function EntryList({
   removeLabel,
   targetType,
   showControls,
+  readOnly = false,
   onLogoClick,
   onUpdate,
   onRemove,
@@ -26,6 +27,8 @@ export function EntryList({
   removeLabel: string;
   targetType: LogoTarget["type"];
   showControls: boolean;
+  /** Renders a preview only — editing happens elsewhere (e.g. the side panel). */
+  readOnly?: boolean;
   onLogoClick: (target: LogoTarget) => void;
   onUpdate: (id: string, patch: Partial<Entry>) => void;
   onRemove: (id: string) => void;
@@ -40,57 +43,83 @@ export function EntryList({
               <hr style={{ border: "none", borderTop: "1px solid #e9e5df" }} className="mb-5" />
             )}
           <div className="flex gap-3">
-            <button
-              type="button"
-              aria-label={`View ${logoName} logo`}
-              onClick={() => onLogoClick({ type: targetType, id: entry.id })}
-              className="group relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-md"
-            >
-              <EntryLogo
-                src={entry.logo}
-                fallbackBg={fallbackBg}
-                letter={logoName.charAt(0)}
-              />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
-                Edit
-              </span>
-            </button>
+            {readOnly ? (
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md">
+                <EntryLogo
+                  src={entry.logo}
+                  fallbackBg={fallbackBg}
+                  letter={logoName.charAt(0)}
+                />
+              </div>
+            ) : (
+              <button
+                type="button"
+                aria-label={`View ${logoName} logo`}
+                onClick={() => onLogoClick({ type: targetType, id: entry.id })}
+                className="group relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-md"
+              >
+                <EntryLogo
+                  src={entry.logo}
+                  fallbackBg={fallbackBg}
+                  letter={logoName.charAt(0)}
+                />
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
+                  Edit
+                </span>
+              </button>
+            )}
             <div className="flex-1 min-w-0">
               <p className="font-semibold">
-                <EditableText
-                  ariaLabel={titleLabel}
-                  value={entry.title}
-                  fallback={titleLabel}
-                  onChange={(v) => onUpdate(entry.id, { title: v })}
-                />
+                {readOnly ? (
+                  entry.title
+                ) : (
+                  <EditableText
+                    ariaLabel={titleLabel}
+                    value={entry.title}
+                    fallback={titleLabel}
+                    onChange={(v) => onUpdate(entry.id, { title: v })}
+                  />
+                )}
               </p>
               <p className="text-sm">
-                <EditableText
-                  ariaLabel={subtitleLabel}
-                  value={entry.subtitle}
-                  fallback={subtitleLabel}
-                  onChange={(v) => onUpdate(entry.id, { subtitle: v })}
-                />
+                {readOnly ? (
+                  entry.subtitle
+                ) : (
+                  <EditableText
+                    ariaLabel={subtitleLabel}
+                    value={entry.subtitle}
+                    fallback={subtitleLabel}
+                    onChange={(v) => onUpdate(entry.id, { subtitle: v })}
+                  />
+                )}
               </p>
               <p className="text-sm text-[var(--li-text-secondary)]">
-                <EditableText
-                  ariaLabel="Date range"
-                  value={entry.dateRange}
-                  fallback="Start - End"
-                  onChange={(v) => onUpdate(entry.id, { dateRange: v })}
-                />
+                {readOnly ? (
+                  entry.dateRange
+                ) : (
+                  <EditableText
+                    ariaLabel="Date range"
+                    value={entry.dateRange}
+                    fallback="Start - End"
+                    onChange={(v) => onUpdate(entry.id, { dateRange: v })}
+                  />
+                )}
               </p>
-              <p className="text-sm mt-2">
-                <EditableText
-                  ariaLabel="Description"
-                  value={entry.description}
-                  fallback="Description"
-                  onChange={(v) => onUpdate(entry.id, { description: v })}
-                  multiline
-                />
+              <p className="text-sm mt-2 whitespace-pre-wrap">
+                {readOnly ? (
+                  entry.description
+                ) : (
+                  <EditableText
+                    ariaLabel="Description"
+                    value={entry.description}
+                    fallback="Description"
+                    onChange={(v) => onUpdate(entry.id, { description: v })}
+                    multiline
+                  />
+                )}
               </p>
             </div>
-            {showControls && (
+            {showControls && !readOnly && (
               <button
                 type="button"
                 aria-label={removeLabel}

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EditableText } from "@/components/profile/EditableText";
 import { EntryList } from "@/components/profile/EntryList";
 import { EntryLogo } from "@/components/profile/EntryLogo";
+import { ExperiencePanel } from "@/components/profile/ExperiencePanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
 import { Logo } from "@/components/profile/Logo";
@@ -80,6 +81,7 @@ export default function Profile() {
     add: addExperienceEntry,
     update: updateExperience,
     remove: removeExperience,
+    move: moveExperience,
     reset: resetExperience,
   } = useEntries(defaultExperience);
   const {
@@ -222,7 +224,8 @@ export default function Profile() {
   }
 
   return (
-    <main className="w-full max-w-4xl mx-auto py-6 px-4 space-y-2">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 lg:flex-row lg:items-start">
+    <main className="w-full max-w-4xl space-y-2">
       <div className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-2">
@@ -550,7 +553,7 @@ export default function Profile() {
       </section>
 
       {/* Experience */}
-      <SectionCard title="Experience" onAdd={addExperience} showControls={showControls}>
+      <SectionCard title="Experience" onAdd={addExperience} showControls={false}>
         <EntryList
           entries={experience}
           fallbackBg="#1f2937"
@@ -559,7 +562,8 @@ export default function Profile() {
           subtitleLabel="Company"
           removeLabel="Remove experience"
           targetType="experience"
-          showControls={showControls}
+          showControls={false}
+          readOnly
           onLogoClick={openLogoModal}
           onUpdate={updateExperience}
           onRemove={removeExperience}
@@ -582,6 +586,20 @@ export default function Profile() {
           onRemove={removeEducation}
         />
       </SectionCard>
+      </main>
+
+      {showControls && (
+        <aside className="w-full lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:w-[340px] lg:shrink-0 lg:overflow-y-auto">
+          <ExperiencePanel
+            entries={experience}
+            onAdd={addExperience}
+            onUpdate={updateExperience}
+            onRemove={removeExperience}
+            onMove={moveExperience}
+            onLogoClick={openLogoModal}
+          />
+        </aside>
+      )}
 
       {logoModal && (
         <LogoModal
@@ -592,6 +610,6 @@ export default function Profile() {
           onApply={applyLogoResult}
         />
       )}
-    </main>
+    </div>
   );
 }
