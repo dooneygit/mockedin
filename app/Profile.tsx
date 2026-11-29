@@ -234,19 +234,16 @@ export default function Profile() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+    <div
+      className={`mx-auto w-full max-w-7xl px-4 py-6 ${
+        // Keeps the page clear of the fixed editor panel on narrow desktops.
+        showControls ? "lg:pr-[532px]" : ""
+      }`}
+    >
       <main className="w-full max-w-4xl space-y-2">
         <div className="flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
-            <ProfileSwitcher
-              profiles={profiles}
-              activeId={activeId}
-              onSelect={selectProfile}
-              onCreate={createProfile}
-              onRename={renameProfile}
-              onRemove={removeProfile}
-            />
             <button
               type="button"
               aria-pressed={!showControls}
@@ -570,43 +567,23 @@ export default function Profile() {
           </button>
         </section>
 
-        {/* Experience — edited from the panel beside it */}
-        <div
-          className={`flex flex-col gap-4 lg:flex-row lg:items-start ${
-            showControls ? "lg:w-[calc(100%+516px)]" : ""
-          }`}
-        >
-          <div className="min-w-0 flex-1">
-            <SectionCard title="Experience" onAdd={addExperience} showControls={false}>
-              <EntryList
-                entries={experience}
-                fallbackBg="#1f2937"
-                logoNameField="subtitle"
-                titleLabel="Role"
-                subtitleLabel="Company"
-                removeLabel="Remove experience"
-                targetType="experience"
-                showControls={false}
-                readOnly
-                onLogoClick={openLogoModal}
-                onUpdate={updateExperience}
-                onRemove={removeExperience}
-              />
-            </SectionCard>
-          </div>
-          {showControls && (
-            <aside className="w-full lg:w-[500px] lg:shrink-0">
-              <ExperiencePanel
-                entries={experience}
-                onAdd={addExperience}
-                onUpdate={updateExperience}
-                onRemove={removeExperience}
-                onReorder={reorderExperience}
-                onLogoClick={openLogoModal}
-              />
-            </aside>
-          )}
-        </div>
+        {/* Experience — edited from the fixed editor panel */}
+        <SectionCard title="Experience" onAdd={addExperience} showControls={false}>
+          <EntryList
+            entries={experience}
+            fallbackBg="#1f2937"
+            logoNameField="subtitle"
+            titleLabel="Role"
+            subtitleLabel="Company"
+            removeLabel="Remove experience"
+            targetType="experience"
+            showControls={false}
+            readOnly
+            onLogoClick={openLogoModal}
+            onUpdate={updateExperience}
+            onRemove={removeExperience}
+          />
+        </SectionCard>
 
         {/* Education */}
         <SectionCard title="Education" onAdd={addEducation} showControls={showControls}>
@@ -625,6 +602,32 @@ export default function Profile() {
           />
         </SectionCard>
       </main>
+
+      {/* Editor panel — pinned to the viewport, so scrolling doesn't move it. */}
+      {showControls && (
+        <aside
+          aria-label="Editor panel"
+          // Pinned just right of the profile column, offset down from the top.
+          className="mt-4 w-full space-y-2 lg:fixed lg:top-20 lg:right-[max(8px,calc(50%-648px))] lg:bottom-6 lg:mt-0 lg:w-[500px] lg:overflow-y-auto"
+        >
+          <ProfileSwitcher
+            profiles={profiles}
+            activeId={activeId}
+            onSelect={selectProfile}
+            onCreate={createProfile}
+            onRename={renameProfile}
+            onRemove={removeProfile}
+          />
+          <ExperiencePanel
+            entries={experience}
+            onAdd={addExperience}
+            onUpdate={updateExperience}
+            onRemove={removeExperience}
+            onReorder={reorderExperience}
+            onLogoClick={openLogoModal}
+          />
+        </aside>
+      )}
 
       {logoModal && (
         <LogoModal
