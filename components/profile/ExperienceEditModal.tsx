@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import type { Entry } from "@/types/profile";
 
 const fieldClass =
@@ -14,10 +16,13 @@ export function ExperienceEditModal({
   onUpdate: (patch: Partial<Entry>) => void;
   onClose: () => void;
 }) {
+  const pressedBackdrop = useRef(false);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onMouseDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (e.target === e.currentTarget && pressedBackdrop.current) onClose(); }}
     >
       <div className="li-card w-[560px] overflow-hidden">
         <div className="px-6 py-4">
