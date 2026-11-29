@@ -81,7 +81,7 @@ export default function Profile() {
     add: addExperienceEntry,
     update: updateExperience,
     remove: removeExperience,
-    move: moveExperience,
+    reorder: reorderExperience,
     reset: resetExperience,
   } = useEntries(defaultExperience);
   const {
@@ -555,7 +555,7 @@ export default function Profile() {
         {/* Experience — edited from the panel beside it */}
         <div
           className={`flex flex-col gap-4 lg:flex-row lg:items-start ${
-            showControls ? "lg:w-[calc(100%+396px)]" : ""
+            showControls ? "lg:w-[calc(100%+516px)]" : ""
           }`}
         >
           <div className="min-w-0 flex-1">
@@ -577,13 +577,13 @@ export default function Profile() {
             </SectionCard>
           </div>
           {showControls && (
-            <aside className="w-full lg:w-[380px] lg:shrink-0">
+            <aside className="w-full lg:w-[500px] lg:shrink-0">
               <ExperiencePanel
                 entries={experience}
                 onAdd={addExperience}
                 onUpdate={updateExperience}
                 onRemove={removeExperience}
-                onMove={moveExperience}
+                onReorder={reorderExperience}
                 onLogoClick={openLogoModal}
               />
             </aside>

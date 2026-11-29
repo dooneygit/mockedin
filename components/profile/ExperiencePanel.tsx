@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { EntryLogo } from "@/components/profile/EntryLogo";
+import { GripIcon, PencilIcon } from "@/components/profile/icons";
 import { ExperienceEditModal } from "@/components/profile/ExperienceEditModal";
 import type { Entry, LogoTarget } from "@/types/profile";
 
@@ -14,18 +15,26 @@ export function ExperiencePanel({
   onAdd,
   onUpdate,
   onRemove,
-  onMove,
+  onReorder,
   onLogoClick,
 }: {
   entries: Entry[];
   onAdd: () => void;
   onUpdate: (id: string, patch: Partial<Entry>) => void;
   onRemove: (id: string) => void;
-  onMove: (id: string, direction: -1 | 1) => void;
+  onReorder: (id: string, toIndex: number) => void;
   onLogoClick: (target: LogoTarget) => void;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const editing = entries.find((e) => e.id === editingId);
+
+  function handleDrop(toIndex: number) {
+    if (dragId) onReorder(dragId, toIndex);
+    setDragId(null);
+    setOverId(null);
+  }
 
   return (
     <section className="li-card p-5" aria-label="Edit experience">
@@ -47,7 +56,41 @@ export function ExperiencePanel({
       ) : (
         <ul className="divide-y divide-[var(--li-border)]">
           {entries.map((entry, i) => (
-            <li key={entry.id} className="flex items-center gap-3 py-4">
+            <li
+              key={entry.id}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = "move";
+                setDragId(entry.id);
+              }}
+              onDragEnd={() => {
+                setDragId(null);
+                setOverId(null);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                setOverId(entry.id);
+              }}
+              onDragLeave={() => setOverId((id) => (id === entry.id ? null : id))}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleDrop(i);
+              }}
+              className={`flex cursor-grab items-center gap-3 py-4 ${
+                dragId === entry.id ? "opacity-40" : ""
+              } ${
+                overId === entry.id && dragId !== entry.id
+                  ? "bg-[var(--li-blue)]/10"
+                  : ""
+              }`}
+            >
+              <span
+                aria-hidden
+                className="shrink-0 text-[var(--li-text-secondary)]"
+              >
+                <GripIcon />
+              </span>
               <button
                 type="button"
                 aria-label={`Change ${entry.subtitle} logo`}
@@ -71,28 +114,11 @@ export function ExperiencePanel({
               </div>
               <button
                 type="button"
-                aria-label="Move experience up"
-                disabled={i === 0}
-                onClick={() => onMove(entry.id, -1)}
-                className={iconButtonClass}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                aria-label="Move experience down"
-                disabled={i === entries.length - 1}
-                onClick={() => onMove(entry.id, 1)}
-                className={iconButtonClass}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
+                aria-label="Edit experience"
                 onClick={() => setEditingId(entry.id)}
-                className="shrink-0 rounded-full border border-[var(--li-blue)] px-3 py-1 text-sm font-semibold text-[var(--li-blue)] hover:bg-[var(--li-blue)]/10"
+                className={iconButtonClass}
               >
-                Edit
+                <PencilIcon />
               </button>
               <button
                 type="button"

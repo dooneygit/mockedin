@@ -19,14 +19,16 @@ export function useEntries(defaults: Entry[]) {
     setEntries((prev) => prev.filter((e) => e.id !== id));
   }
 
-  /** Swaps the entry with its neighbour; a move past either end is ignored. */
-  function move(id: string, direction: -1 | 1) {
+  /** Moves the entry to `toIndex`; an index outside the list is ignored. */
+  function reorder(id: string, toIndex: number) {
     setEntries((prev) => {
       const from = prev.findIndex((e) => e.id === id);
-      const to = from + direction;
-      if (from === -1 || to < 0 || to >= prev.length) return prev;
+      if (from === -1 || toIndex < 0 || toIndex >= prev.length || toIndex === from) {
+        return prev;
+      }
       const next = [...prev];
-      [next[from], next[to]] = [next[to], next[from]];
+      const [moved] = next.splice(from, 1);
+      next.splice(toIndex, 0, moved);
       return next;
     });
   }
@@ -35,5 +37,5 @@ export function useEntries(defaults: Entry[]) {
     setEntries(next);
   }
 
-  return { entries, add, update, remove, move, reset };
+  return { entries, add, update, remove, reorder, reset };
 }
