@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { loadStore, saveStore, type ProfileStore } from "@/lib/mockupStorage";
+import { fitsBudget, loadStore, saveStore, type ProfileStore } from "@/lib/mockupStorage";
 import type { MockupState, SavedProfile } from "@/types/profile";
 
 /**
@@ -74,6 +74,18 @@ export function useProfiles(
     return () => clearTimeout(timer);
   }, [state]);
 
+  /**
+   * Whether `next` would still fit in localStorage as the active profile's
+   * state. Lets an upload be refused before it reaches React state.
+   */
+  function canHold(next: MockupState) {
+    if (!storeRef.current.activeId) return true;
+    const profiles = flushed().map((p) =>
+      p.id === storeRef.current.activeId ? { ...p, state: next } : p,
+    );
+    return fitsBudget({ activeId: storeRef.current.activeId, profiles });
+  }
+
   function select(id: string) {
     if (id === storeRef.current.activeId) return;
     const next = flushed();
@@ -126,6 +138,7 @@ export function useProfiles(
   return {
     profiles: store.profiles,
     activeId: store.activeId,
+    canHold,
     select,
     create,
     rename,

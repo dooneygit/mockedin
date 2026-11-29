@@ -36,6 +36,15 @@ function listNames(names: string[]) {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/**
+ * Whether `store` fits the localStorage budget. Callers use this to reject an
+ * oversized upload at the moment it happens, rather than letting saveStore
+ * drop images the user never chose to lose.
+ */
+export function fitsBudget(store: ProfileStore): boolean {
+  return byteSize(JSON.stringify(store)) <= MAX_BYTES;
+}
+
 export type SaveResult = { ok: true } | { ok: false; message: string };
 
 export function saveStore(store: ProfileStore): SaveResult {
