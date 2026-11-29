@@ -8,6 +8,7 @@ import { EntryLogo } from "@/components/profile/EntryLogo";
 import { ExperiencePanel } from "@/components/profile/ExperiencePanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
+import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
 import { Logo } from "@/components/profile/Logo";
 import { LogoModal } from "@/components/profile/LogoModal";
 import { ProfileSwitcher } from "@/components/profile/ProfileSwitcher";
@@ -286,6 +287,7 @@ export default function Profile() {
           <ImageUpload
             src={banner}
             onChange={setBanner}
+            bounds={BANNER_BOUNDS}
             ariaLabel="Upload banner image"
             className="block w-full aspect-[4/1]"
           >
@@ -303,6 +305,7 @@ export default function Profile() {
             <ImageUpload
               src={avatar}
               onChange={setAvatar}
+              bounds={AVATAR_BOUNDS}
               ariaLabel="Upload profile picture"
               className="absolute -top-[96px] left-1 h-[164px] w-[164px] rounded-full border-4 border-white bg-white"
             >

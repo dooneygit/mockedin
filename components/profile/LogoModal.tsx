@@ -3,6 +3,7 @@
 import { useRef, type ChangeEvent } from "react";
 
 import { logoDevImageUrl, useLogoSearch, type LogoResult } from "@/hooks/useLogoSearch";
+import { LOGO_BOUNDS, resizeToDataUrl } from "@/lib/imageResize";
 import type { LogoTarget } from "@/types/profile";
 
 export function LogoModal({
@@ -21,16 +22,11 @@ export function LogoModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { searchQuery, setSearchQuery, searchResults, searchStatus } = useLogoSearch();
 
-  function handleUpload(e: ChangeEvent<HTMLInputElement>) {
+  async function handleUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      onUpload(reader.result);
-    };
-    reader.readAsDataURL(file);
     e.target.value = "";
+    if (!file) return;
+    onUpload(await resizeToDataUrl(file, LOGO_BOUNDS));
   }
 
   return (
