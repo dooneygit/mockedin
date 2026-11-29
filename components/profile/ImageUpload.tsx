@@ -2,30 +2,30 @@
 
 import { useRef, type ChangeEvent, type ReactNode } from "react";
 
+import { resizeToDataUrl, type ImageBounds } from "@/lib/imageResize";
+
 export function ImageUpload({
   src,
   onChange,
   children,
   className,
   ariaLabel,
+  bounds,
 }: {
   src?: string;
   onChange: (dataUrl: string) => void;
   children: (src: string | undefined) => ReactNode;
   className?: string;
   ariaLabel: string;
+  bounds: ImageBounds;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function handleFile(e: ChangeEvent<HTMLInputElement>) {
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") onChange(reader.result);
-    };
-    reader.readAsDataURL(file);
     e.target.value = "";
+    if (!file) return;
+    onChange(await resizeToDataUrl(file, bounds));
   }
 
   return (

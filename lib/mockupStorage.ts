@@ -31,6 +31,20 @@ function stripImages(state: MockupState): MockupState {
   };
 }
 
+function listNames(names: string[]) {
+  if (names.length === 1) return names[0];
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
+ * Whether `store` fits the localStorage budget. Callers use this to reject an
+ * oversized upload at the moment it happens, rather than letting saveStore
+ * drop images the user never chose to lose.
+ */
+export function fitsBudget(store: ProfileStore): boolean {
+  return byteSize(JSON.stringify(store)) <= MAX_BYTES;
+}
+
 export type SaveResult = { ok: true } | { ok: false; message: string };
 
 export function saveStore(store: ProfileStore): SaveResult {
@@ -42,21 +56,31 @@ export function saveStore(store: ProfileStore): SaveResult {
       return { ok: true };
     }
 
-    const stripped = JSON.stringify({
-      ...store,
-      profiles: store.profiles.map((p) => ({ ...p, state: stripImages(p.state) })),
-    });
-    if (byteSize(stripped) > MAX_BYTES) {
-      return {
-        ok: false,
-        message: "Your profiles are too large to save locally; changes won't persist.",
-      };
+    // Over budget: drop images from the heaviest profiles first, one at a
+    // time, so one oversized profile can't wipe the images from the others.
+    const profiles = [...store.profiles];
+    const order = profiles
+      .map((p, i) => ({ i, size: byteSize(JSON.stringify(p)) }))
+      .sort((a, b) => b.size - a.size)
+      .map((p) => p.i);
+    const strippedNames: string[] = [];
+
+    for (const i of order) {
+      profiles[i] = { ...profiles[i], state: stripImages(profiles[i].state) };
+      strippedNames.push(profiles[i].name);
+      const attempt = JSON.stringify({ ...store, profiles });
+      if (byteSize(attempt) <= MAX_BYTES) {
+        window.localStorage.setItem(STORAGE_KEY, attempt);
+        return {
+          ok: false,
+          message: `Images in ${listNames(strippedNames)} are too large to save; all text and layout were still saved.`,
+        };
+      }
     }
-    window.localStorage.setItem(STORAGE_KEY, stripped);
+
     return {
       ok: false,
-      message:
-        "Uploaded images are too large to save; only text and layout were persisted.",
+      message: "Your profiles are too large to save locally; changes won't persist.",
     };
   } catch {
     return { ok: false, message: "Couldn't save your profiles locally." };

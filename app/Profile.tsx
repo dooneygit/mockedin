@@ -8,6 +8,7 @@ import { EntryLogo } from "@/components/profile/EntryLogo";
 import { ExperiencePanel } from "@/components/profile/ExperiencePanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
+import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
 import { Logo } from "@/components/profile/Logo";
 import { LogoModal } from "@/components/profile/LogoModal";
 import { ProfileSwitcher } from "@/components/profile/ProfileSwitcher";
@@ -46,6 +47,12 @@ const defaultComments: CommentEntry[] = [
     body: "Comment",
   },
 ];
+
+// Only uploaded (base64) images take up meaningful space; logo.dev results and
+// the built-in defaults are just URLs, so removing those wouldn't free anything.
+const NO_ROOM_WARNING =
+  "No room left to save this image, so it wasn't added. " +
+  "Remove some uploaded images from this or another profile to free up space.";
 
 const defaults = {
   banner: "/images/default-banner.webp" as string | undefined,
@@ -144,6 +151,7 @@ export default function Profile() {
   const {
     profiles,
     activeId,
+    canHold,
     select: selectProfile,
     create: createProfile,
     rename: renameProfile,
@@ -211,12 +219,41 @@ export default function Profile() {
     setLogoModal(target);
   }
 
+  /**
+   * Uploads are refused outright when they'd push the profile over the
+   * localStorage budget, so the image is never shown as saved when it isn't.
+   */
+  function uploadImage(next: MockupState, apply: () => void) {
+    if (!canHold(next)) {
+      setWarning(NO_ROOM_WARNING);
+      return;
+    }
+    apply();
+    setWarning(null);
+  }
+
+  function uploadBanner(banner: string) {
+    uploadImage({ ...mockupState, banner }, () => setBanner(banner));
+  }
+
+  function uploadAvatar(avatar: string) {
+    uploadImage({ ...mockupState, avatar }, () => setAvatar(avatar));
+  }
+
   function handleLogoModalUpload(logo: string) {
     if (!logoModal) return;
-    if (logoModal.type === "experience") {
-      updateExperience(logoModal.id, { logo });
+    const { type, id } = logoModal;
+    const withLogo = (entries: Entry[]) =>
+      entries.map((e) => (e.id === id ? { ...e, logo } : e));
+
+    if (type === "experience") {
+      uploadImage({ ...mockupState, experience: withLogo(experience) }, () =>
+        updateExperience(id, { logo }),
+      );
     } else {
-      updateEducation(logoModal.id, { logo });
+      uploadImage({ ...mockupState, education: withLogo(education) }, () =>
+        updateEducation(id, { logo }),
+      );
     }
   }
 
@@ -285,7 +322,8 @@ export default function Profile() {
         <section className="li-card overflow-hidden">
           <ImageUpload
             src={banner}
-            onChange={setBanner}
+            onChange={uploadBanner}
+            bounds={BANNER_BOUNDS}
             ariaLabel="Upload banner image"
             className="block w-full aspect-[4/1]"
           >
@@ -302,7 +340,8 @@ export default function Profile() {
           <div className="px-6 pb-5 relative">
             <ImageUpload
               src={avatar}
-              onChange={setAvatar}
+              onChange={uploadAvatar}
+              bounds={AVATAR_BOUNDS}
               ariaLabel="Upload profile picture"
               className="absolute -top-[96px] left-1 h-[164px] w-[164px] rounded-full border-4 border-white bg-white"
             >
