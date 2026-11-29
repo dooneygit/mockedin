@@ -31,3 +31,9 @@ export type MockupState = {
   education: Entry[];
   comments: CommentEntry[];
 };
+
+export type SavedProfile = {
+  id: string;
+  name: string;
+  state: MockupState;
+};

@@ -10,11 +10,11 @@ import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
 import { Logo } from "@/components/profile/Logo";
 import { LogoModal } from "@/components/profile/LogoModal";
+import { ProfileSwitcher } from "@/components/profile/ProfileSwitcher";
 import { SectionCard } from "@/components/profile/SectionCard";
 import { useEntries } from "@/hooks/useEntries";
 import { logoDevImageUrl, type LogoResult } from "@/hooks/useLogoSearch";
-import { useMockupStorage } from "@/hooks/useMockupStorage";
-import { clearMockup } from "@/lib/mockupStorage";
+import { useProfiles } from "@/hooks/useProfiles";
 import type { CommentEntry, Entry, LogoTarget, MockupState } from "@/types/profile";
 
 const defaultExperience: Entry[] = [
@@ -60,6 +60,15 @@ const defaults = {
   showConnections: true,
   about: "About",
 };
+
+function defaultMockupState(): MockupState {
+  return {
+    ...defaults,
+    experience: defaultExperience,
+    education: defaultEducation,
+    comments: defaultComments,
+  };
+}
 
 export default function Profile() {
   const [banner, setBanner] = useState<string | undefined>(defaults.banner);
@@ -132,16 +141,17 @@ export default function Profile() {
     setComments(s.comments);
   }
 
-  useMockupStorage(mockupState, applyState, setWarning);
+  const {
+    profiles,
+    activeId,
+    select: selectProfile,
+    create: createProfile,
+    rename: renameProfile,
+    remove: removeProfile,
+  } = useProfiles(mockupState, applyState, defaultMockupState, setWarning);
 
   function resetMockup() {
-    clearMockup();
-    applyState({
-      ...defaults,
-      experience: defaultExperience,
-      education: defaultEducation,
-      comments: defaultComments,
-    });
+    applyState(defaultMockupState());
     setWarning(null);
   }
 
@@ -229,6 +239,14 @@ export default function Profile() {
         <div className="flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
+            <ProfileSwitcher
+              profiles={profiles}
+              activeId={activeId}
+              onSelect={selectProfile}
+              onCreate={createProfile}
+              onRename={renameProfile}
+              onRemove={removeProfile}
+            />
             <button
               type="button"
               aria-pressed={!showControls}
