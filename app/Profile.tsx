@@ -271,35 +271,26 @@ export default function Profile() {
     setLogoModal(null);
   }
 
-  return (
-    <div
-      className={`mx-auto w-full max-w-7xl px-4 py-6 ${
-        // Keeps the page clear of the fixed editor panel on narrow desktops.
-        showControls ? "lg:pr-[532px]" : ""
-      }`}
+  const toggleButton = (
+    <button
+      type="button"
+      aria-pressed={!showControls}
+      onClick={() => setShowControls((v) => !v)}
+      className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
     >
+      {showControls ? <EyeIcon /> : <EyeOffIcon />}
+      Toggle customization
+    </button>
+  );
+
+  return (
+    // The panel's reserved space stays even when it's hidden, so toggling
+    // customization doesn't change the profile column's width.
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 lg:pr-[532px]">
       <main className="w-full max-w-4xl space-y-2">
         <div className="flex items-center justify-between">
           <Logo />
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={!showControls}
-              onClick={() => setShowControls((v) => !v)}
-              className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
-            >
-              {showControls ? <EyeIcon /> : <EyeOffIcon />}
-              Toggle customization
-            </button>
-            <button
-              type="button"
-              onClick={resetMockup}
-              className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
-            >
-              <TrashIcon />
-              Reset
-            </button>
-          </div>
+          {!showControls && toggleButton}
         </div>
 
         {warning && (
@@ -651,6 +642,17 @@ export default function Profile() {
           // Pinned just right of the profile column, offset down from the top.
           className="mt-4 w-full space-y-2 lg:fixed lg:top-20 lg:right-[max(8px,calc(50%-648px))] lg:bottom-6 lg:mt-0 lg:w-[500px] lg:overflow-y-auto"
         >
+          <div className="flex items-center justify-end gap-2">
+            {toggleButton}
+            <button
+              type="button"
+              onClick={resetMockup}
+              className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
+            >
+              <TrashIcon />
+              Reset
+            </button>
+          </div>
           <ProfileSwitcher
             profiles={profiles}
             activeId={activeId}
