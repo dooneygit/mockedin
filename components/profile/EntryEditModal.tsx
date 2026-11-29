@@ -7,12 +7,18 @@ import type { Entry } from "@/types/profile";
 const fieldClass =
   "mt-1 w-full rounded-md border border-[var(--li-border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--li-blue)]/40";
 
-export function ExperienceEditModal({
+export function EntryEditModal({
   entry,
+  heading,
+  titleLabel,
+  subtitleLabel,
   onUpdate,
   onClose,
 }: {
   entry: Entry;
+  heading: string;
+  titleLabel: string;
+  subtitleLabel: string;
   onUpdate: (patch: Partial<Entry>) => void;
   onClose: () => void;
 }) {
@@ -26,12 +32,12 @@ export function ExperienceEditModal({
     >
       <div className="li-card w-[560px] overflow-hidden">
         <div className="px-6 py-4">
-          <h2 className="text-xl font-semibold">Edit experience</h2>
+          <h2 className="text-xl font-semibold">{heading}</h2>
         </div>
         <hr className="border-[var(--li-border)]" />
         <div className="space-y-4 px-6 py-5">
           <label className="block">
-            <span className="text-sm text-[var(--li-text-secondary)]">Role</span>
+            <span className="text-sm text-[var(--li-text-secondary)]">{titleLabel}</span>
             <input
               autoFocus
               className={fieldClass}
@@ -40,7 +46,7 @@ export function ExperienceEditModal({
             />
           </label>
           <label className="block">
-            <span className="text-sm text-[var(--li-text-secondary)]">Company</span>
+            <span className="text-sm text-[var(--li-text-secondary)]">{subtitleLabel}</span>
             <input
               className={fieldClass}
               value={entry.subtitle}

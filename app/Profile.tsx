@@ -5,7 +5,7 @@ import { useState } from "react";
 import { EditableText } from "@/components/profile/EditableText";
 import { EntryList } from "@/components/profile/EntryList";
 import { EntryLogo } from "@/components/profile/EntryLogo";
-import { ExperiencePanel } from "@/components/profile/ExperiencePanel";
+import { EntryPanel } from "@/components/profile/EntryPanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
 import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
@@ -105,6 +105,7 @@ export default function Profile() {
     add: addEducationEntry,
     update: updateEducation,
     remove: removeEducation,
+    reorder: reorderEducation,
     reset: resetEducation,
   } = useEntries(defaultEducation);
   const [comments, setComments] =
@@ -624,8 +625,8 @@ export default function Profile() {
           />
         </SectionCard>
 
-        {/* Education */}
-        <SectionCard title="Education" onAdd={addEducation} showControls={showControls}>
+        {/* Education — edited from the fixed editor panel */}
+        <SectionCard title="Education" onAdd={addEducation} showControls={false}>
           <EntryList
             entries={education}
             fallbackBg="#facc15"
@@ -634,7 +635,8 @@ export default function Profile() {
             subtitleLabel="Field of study"
             removeLabel="Remove education"
             targetType="education"
-            showControls={showControls}
+            showControls={false}
+            readOnly
             onLogoClick={openLogoModal}
             onUpdate={updateEducation}
             onRemove={removeEducation}
@@ -657,12 +659,34 @@ export default function Profile() {
             onRename={renameProfile}
             onRemove={removeProfile}
           />
-          <ExperiencePanel
+          <EntryPanel
             entries={experience}
+            heading="Edit experience"
+            emptyText="No experience yet. Add one to get started."
+            fallbackBg="#1f2937"
+            logoNameField="subtitle"
+            titleLabel="Role"
+            subtitleLabel="Company"
+            targetType="experience"
             onAdd={addExperience}
             onUpdate={updateExperience}
             onRemove={removeExperience}
             onReorder={reorderExperience}
+            onLogoClick={openLogoModal}
+          />
+          <EntryPanel
+            entries={education}
+            heading="Edit education"
+            emptyText="No education yet. Add one to get started."
+            fallbackBg="#facc15"
+            logoNameField="title"
+            titleLabel="School"
+            subtitleLabel="Field of study"
+            targetType="education"
+            onAdd={addEducation}
+            onUpdate={updateEducation}
+            onRemove={removeEducation}
+            onReorder={reorderEducation}
             onLogoClick={openLogoModal}
           />
         </aside>
