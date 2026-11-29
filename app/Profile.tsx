@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EditableText } from "@/components/profile/EditableText";
 import { EntryList } from "@/components/profile/EntryList";
 import { EntryLogo } from "@/components/profile/EntryLogo";
+import { ExperiencePanel } from "@/components/profile/ExperiencePanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
 import { Logo } from "@/components/profile/Logo";
@@ -80,6 +81,7 @@ export default function Profile() {
     add: addExperienceEntry,
     update: updateExperience,
     remove: removeExperience,
+    reorder: reorderExperience,
     reset: resetExperience,
   } = useEntries(defaultExperience);
   const {
@@ -222,366 +224,389 @@ export default function Profile() {
   }
 
   return (
-    <main className="w-full max-w-4xl mx-auto py-6 px-4 space-y-2">
-      <div className="flex items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={!showControls}
-            onClick={() => setShowControls((v) => !v)}
-            className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
-          >
-            {showControls ? <EyeIcon /> : <EyeOffIcon />}
-            Toggle customization
-          </button>
-          <button
-            type="button"
-            onClick={resetMockup}
-            className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
-          >
-            <TrashIcon />
-            Reset
-          </button>
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <main className="w-full max-w-4xl space-y-2">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={!showControls}
+              onClick={() => setShowControls((v) => !v)}
+              className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
+            >
+              {showControls ? <EyeIcon /> : <EyeOffIcon />}
+              Toggle customization
+            </button>
+            <button
+              type="button"
+              onClick={resetMockup}
+              className="mb-2 flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5"
+            >
+              <TrashIcon />
+              Reset
+            </button>
+          </div>
         </div>
-      </div>
 
-      {warning && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900"
-        >
-          <span>{warning}</span>
-          <button
-            type="button"
-            aria-label="Dismiss warning"
-            onClick={() => setWarning(null)}
-            className="shrink-0 font-semibold hover:underline"
+        {warning && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900"
           >
-            Dismiss
-          </button>
-        </div>
-      )}
+            <span>{warning}</span>
+            <button
+              type="button"
+              aria-label="Dismiss warning"
+              onClick={() => setWarning(null)}
+              className="shrink-0 font-semibold hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
-      {/* Profile header card */}
-      <section className="li-card overflow-hidden">
-        <ImageUpload
-          src={banner}
-          onChange={setBanner}
-          ariaLabel="Upload banner image"
-          className="block w-full aspect-[4/1]"
-        >
-          {(src) =>
-            src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={src} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full bg-gradient-to-br from-sky-300 via-sky-400 to-blue-500" />
-            )
-          }
-        </ImageUpload>
-
-        <div className="px-6 pb-5 relative">
+        {/* Profile header card */}
+        <section className="li-card overflow-hidden">
           <ImageUpload
-            src={avatar}
-            onChange={setAvatar}
-            ariaLabel="Upload profile picture"
-            className="absolute -top-[96px] left-1 h-[164px] w-[164px] rounded-full border-4 border-white bg-white"
+            src={banner}
+            onChange={setBanner}
+            ariaLabel="Upload banner image"
+            className="block w-full aspect-[4/1]"
           >
             {(src) =>
               src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={src}
-                  alt=""
-                  className="h-full w-full rounded-full object-cover"
-                />
+                <img src={src} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="h-full w-full rounded-full bg-zinc-200 flex items-center justify-center text-4xl text-zinc-500">
-                  ?
-                </div>
+                <div className="h-full w-full bg-gradient-to-br from-sky-300 via-sky-400 to-blue-500" />
               )
             }
           </ImageUpload>
 
-          <div className="flex justify-between gap-6 mt-[-67]">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-semibold leading-tight">
-                <EditableText
-                  ariaLabel="First name"
-                  value={firstName}
-                  fallback="First"
-                  onChange={setFirstName}
-                />{" "}
-                <EditableText
-                  ariaLabel="Last name"
-                  value={lastName}
-                  fallback="Last"
-                  onChange={setLastName}
-                />
-              </h1>
-              <p className="mt-1 text-base text-[var(--li-text-primary)]">
-                <EditableText
-                  ariaLabel="Headline"
-                  value={headline}
-                  fallback="Headline"
-                  onChange={setHeadline}
-                />
-              </p>
-              <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
-                <EditableText
-                  ariaLabel="Location"
-                  value={location}
-                  fallback="Country"
-                  onChange={setLocation}
-                />
-                <span className="mx-1">·</span>
-                <a
-                  href="#"
-                  className="text-[var(--li-blue)] font-semibold hover:underline"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  Contact info
-                </a>
-              </p>
-              <div className="flex mt-1 items-baseline gap-3">
-                <div className="text-sm text-[var(--li-text-secondary)] whitespace-nowrap">
-                  {showFollowers && (
-                    <>
-                      <EditableText
-                        ariaLabel="Follower count"
-                        value={followers}
-                        fallback="0"
-                        onChange={setFollowers}
-                        className="text-[var(--li-text-secondary)]"
-                      />{" "}
-                      followers
-                    </>
-                  )}
-                  {showFollowers && showConnections && <span className="mx-1">·</span>}
-                  {showConnections && (
-                    <>
-                      <EditableText
-                        ariaLabel="Connection count"
-                        value={connections}
-                        fallback="0"
-                        onChange={setConnections}
-                        className="font-semibold text-[var(--li-text-secondary)]"
-                      />{" "}
-                      connections
-                    </>
-                  )}
-                </div>
-                {showControls && (
-                  <div className="flex gap-3 text-xs text-[var(--li-text-secondary)] shrink-0 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => { if (showConnections) setShowFollowers((v) => !v); }}
-                      className="hover:underline font-semibold text-[var(--li-text-secondary)]"
-                    >
-                      Toggle followers
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { if (showFollowers) setShowConnections((v) => !v); }}
-                      className="hover:underline font-semibold text-[var(--li-text-secondary)]"
-                    >
-                      Toggle connections
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 flex gap-2 flex-wrap">
-                <button className="rounded-full bg-[var(--li-blue)] hover:bg-[var(--li-blue-hover)] text-white font-semibold text-sm px-4 py-1.5">
-                  + Connect
-                </button>
-                <button className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1.5 hover:bg-[var(--li-blue)]/10">
-                  Message
-                </button>
-                <button className="rounded-full border border-[var(--li-text-primary)] text-[var(--li-text-primary)] font-semibold text-sm px-4 py-1.5 hover:bg-black/5">
-                  More
-                </button>
-              </div>
-            </div>
-
-            <div className="hidden sm:flex w-[260px] shrink-0 flex-col gap-2 items-start text-sm">
-              {currentCompany && (
-                <div className="flex items-center gap-2 w-full">
-                  <button
-                    type="button"
-                    aria-label={`View ${currentCompany.subtitle} logo`}
-                    className="group relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-sm"
-                  >
-                    <EntryLogo
-                      src={currentCompany.logo}
-                      fallbackBg="#1f2937"
-                      letter={currentCompany.subtitle.charAt(0)}
-                      size="sm"
-                    />
-                  </button>
-                  <span className="font-semibold min-w-0 break-words">
-                    {currentCompany.subtitle}
-                  </span>
-                </div>
-              )}
-              {currentSchool && (
-                <div className="flex items-center gap-2 w-full">
-                  <button
-                    type="button"
-                    aria-label={`View ${currentSchool.title} logo`}
-                    className="group relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-sm"
-                  >
-                    <EntryLogo
-                      src={currentSchool.logo}
-                      fallbackBg="#facc15"
-                      letter={currentSchool.title.charAt(0)}
-                      size="sm"
-                    />
-                  </button>
-                  <span className="font-semibold min-w-0 break-words">{currentSchool.title}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* About */}
-      <section className="li-card p-6">
-        <h2 className="text-xl font-semibold mb-2">About</h2>
-        <p className="text-sm text-[var(--li-text-secondary)]">
-          <EditableText
-            ariaLabel="About"
-            value={about}
-            fallback="About"
-            onChange={setAbout}
-          />
-        </p>
-      </section>
-
-      {/* Activity */}
-      <section className="li-card p-6 flex flex-col">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Activity</h2>
-          <div className="flex items-center gap-2">
-            {showControls && (
-              <button
-                type="button"
-                aria-label="Add comment"
-                onClick={addComment}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
-              >
-                +
-              </button>
-            )}
-            <button
-              type="button"
-              className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
+          <div className="px-6 pb-5 relative">
+            <ImageUpload
+              src={avatar}
+              onChange={setAvatar}
+              ariaLabel="Upload profile picture"
+              className="absolute -top-[96px] left-1 h-[164px] w-[164px] rounded-full border-4 border-white bg-white"
             >
-              + Follow
-            </button>
-          </div>
-        </div>
-        <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
-          <EditableText
-            ariaLabel="Follower count"
-            value={followers}
-            fallback="0"
-            onChange={setFollowers}
-          />{" "}
-          followers
-        </p>
-        {comments.length === 0 ? (
-          <>
-            <h2 className="text-xl font-semibold">{firstName} has not made recent posts</h2>
-            <p className="mb-4 text-sm">
-              Recent posts {firstName} shares will be displayed here.
-            </p>
-          </>
-        ) : (
-          <div className="mt-5 space-y-5">
-            {comments.map((cmt, i) => (
-              <div key={cmt.id}>
-                {i > 0 && (
-                  <hr style={{ border: "none", borderTop: "1px solid #e9e5df" }} className="mb-6" />
-                )}
-                <div className="flex gap-3 mb-6">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs">
-                      <span className="font-semibold text-[var(--li-semibold)]">{firstName} {lastName}</span>
-                      <span className="text-[var(--li-text-secondary)]">{" commented on a post • "}</span>
-                      <EditableText
-                        ariaLabel="When"
-                        className="text-[var(--li-text-secondary)]"
-                        value={cmt.when}
-                        fallback="1mo"
-                        onChange={(v) => updateComment(cmt.id, { when: v })}
-                      />
-                    </p>
-                    <p className="text-sm mt-2">
-                      <EditableText
-                        ariaLabel="Comment body"
-                        value={cmt.body}
-                        fallback="Comment"
-                        onChange={(v) => updateComment(cmt.id, { body: v })}
-                        multiline
-                      />
-                    </p>
+              {(src) =>
+                src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full rounded-full bg-zinc-200 flex items-center justify-center text-4xl text-zinc-500">
+                    ?
+                  </div>
+                )
+              }
+            </ImageUpload>
+
+            <div className="flex justify-between gap-6 mt-[-67]">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-semibold leading-tight">
+                  <EditableText
+                    ariaLabel="First name"
+                    value={firstName}
+                    fallback="First"
+                    onChange={setFirstName}
+                  />{" "}
+                  <EditableText
+                    ariaLabel="Last name"
+                    value={lastName}
+                    fallback="Last"
+                    onChange={setLastName}
+                  />
+                </h1>
+                <p className="mt-1 text-base text-[var(--li-text-primary)]">
+                  <EditableText
+                    ariaLabel="Headline"
+                    value={headline}
+                    fallback="Headline"
+                    onChange={setHeadline}
+                  />
+                </p>
+                <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
+                  <EditableText
+                    ariaLabel="Location"
+                    value={location}
+                    fallback="Country"
+                    onChange={setLocation}
+                  />
+                  <span className="mx-1">·</span>
+                  <a
+                    href="#"
+                    className="text-[var(--li-blue)] font-semibold hover:underline"
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    Contact info
+                  </a>
+                </p>
+                <div className="flex mt-1 items-baseline gap-3">
+                  <div className="text-sm text-[var(--li-text-secondary)] whitespace-nowrap">
+                    {showFollowers && (
+                      <>
+                        <EditableText
+                          ariaLabel="Follower count"
+                          value={followers}
+                          fallback="0"
+                          onChange={setFollowers}
+                          className="text-[var(--li-text-secondary)]"
+                        />{" "}
+                        followers
+                      </>
+                    )}
+                    {showFollowers && showConnections && <span className="mx-1">·</span>}
+                    {showConnections && (
+                      <>
+                        <EditableText
+                          ariaLabel="Connection count"
+                          value={connections}
+                          fallback="0"
+                          onChange={setConnections}
+                          className="font-semibold text-[var(--li-text-secondary)]"
+                        />{" "}
+                        connections
+                      </>
+                    )}
                   </div>
                   {showControls && (
-                    <button
-                      type="button"
-                      aria-label="Remove comment"
-                      onClick={() => removeComment(cmt.id)}
-                      className="flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
-                    >
-                      −
-                    </button>
+                    <div className="flex gap-3 text-xs text-[var(--li-text-secondary)] shrink-0 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => { if (showConnections) setShowFollowers((v) => !v); }}
+                        className="hover:underline font-semibold text-[var(--li-text-secondary)]"
+                      >
+                        Toggle followers
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { if (showFollowers) setShowConnections((v) => !v); }}
+                        className="hover:underline font-semibold text-[var(--li-text-secondary)]"
+                      >
+                        Toggle connections
+                      </button>
+                    </div>
                   )}
                 </div>
+
+                <div className="mt-4 flex gap-2 flex-wrap">
+                  <button className="rounded-full bg-[var(--li-blue)] hover:bg-[var(--li-blue-hover)] text-white font-semibold text-sm px-4 py-1.5">
+                    + Connect
+                  </button>
+                  <button className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1.5 hover:bg-[var(--li-blue)]/10">
+                    Message
+                  </button>
+                  <button className="rounded-full border border-[var(--li-text-primary)] text-[var(--li-text-primary)] font-semibold text-sm px-4 py-1.5 hover:bg-black/5">
+                    More
+                  </button>
+                </div>
               </div>
-            ))}
+
+              <div className="hidden sm:flex w-[260px] shrink-0 flex-col gap-2 items-start text-sm">
+                {currentCompany && (
+                  <div className="flex items-center gap-2 w-full">
+                    <button
+                      type="button"
+                      aria-label={`View ${currentCompany.subtitle} logo`}
+                      className="group relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-sm"
+                    >
+                      <EntryLogo
+                        src={currentCompany.logo}
+                        fallbackBg="#1f2937"
+                        letter={currentCompany.subtitle.charAt(0)}
+                        size="sm"
+                      />
+                    </button>
+                    <span className="font-semibold min-w-0 break-words">
+                      {currentCompany.subtitle}
+                    </span>
+                  </div>
+                )}
+                {currentSchool && (
+                  <div className="flex items-center gap-2 w-full">
+                    <button
+                      type="button"
+                      aria-label={`View ${currentSchool.title} logo`}
+                      className="group relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-sm"
+                    >
+                      <EntryLogo
+                        src={currentSchool.logo}
+                        fallbackBg="#facc15"
+                        letter={currentSchool.title.charAt(0)}
+                        size="sm"
+                      />
+                    </button>
+                    <span className="font-semibold min-w-0 break-words">{currentSchool.title}</span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        )}
-        <button className="-mx-6 -mb-6 border-t border-[var(--li-border)] py-3 text-center text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5 rounded-b-lg">
-          Show all →
-        </button>
-      </section>
+        </section>
 
-      {/* Experience */}
-      <SectionCard title="Experience" onAdd={addExperience} showControls={showControls}>
-        <EntryList
-          entries={experience}
-          fallbackBg="#1f2937"
-          logoNameField="subtitle"
-          titleLabel="Role"
-          subtitleLabel="Company"
-          removeLabel="Remove experience"
-          targetType="experience"
-          showControls={showControls}
-          onLogoClick={openLogoModal}
-          onUpdate={updateExperience}
-          onRemove={removeExperience}
-        />
-      </SectionCard>
+        {/* About */}
+        <section className="li-card p-6">
+          <h2 className="text-xl font-semibold mb-2">About</h2>
+          <p className="text-sm text-[var(--li-text-secondary)]">
+            <EditableText
+              ariaLabel="About"
+              value={about}
+              fallback="About"
+              onChange={setAbout}
+            />
+          </p>
+        </section>
 
-      {/* Education */}
-      <SectionCard title="Education" onAdd={addEducation} showControls={showControls}>
-        <EntryList
-          entries={education}
-          fallbackBg="#facc15"
-          logoNameField="title"
-          titleLabel="School"
-          subtitleLabel="Field of study"
-          removeLabel="Remove education"
-          targetType="education"
-          showControls={showControls}
-          onLogoClick={openLogoModal}
-          onUpdate={updateEducation}
-          onRemove={removeEducation}
-        />
-      </SectionCard>
+        {/* Activity */}
+        <section className="li-card p-6 flex flex-col">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Activity</h2>
+            <div className="flex items-center gap-2">
+              {showControls && (
+                <button
+                  type="button"
+                  aria-label="Add comment"
+                  onClick={addComment}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
+                >
+                  +
+                </button>
+              )}
+              <button
+                type="button"
+                className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
+              >
+                + Follow
+              </button>
+            </div>
+          </div>
+          <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
+            <EditableText
+              ariaLabel="Follower count"
+              value={followers}
+              fallback="0"
+              onChange={setFollowers}
+            />{" "}
+            followers
+          </p>
+          {comments.length === 0 ? (
+            <>
+              <h2 className="text-xl font-semibold">{firstName} has not made recent posts</h2>
+              <p className="mb-4 text-sm">
+                Recent posts {firstName} shares will be displayed here.
+              </p>
+            </>
+          ) : (
+            <div className="mt-5 space-y-5">
+              {comments.map((cmt, i) => (
+                <div key={cmt.id}>
+                  {i > 0 && (
+                    <hr style={{ border: "none", borderTop: "1px solid #e9e5df" }} className="mb-6" />
+                  )}
+                  <div className="flex gap-3 mb-6">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs">
+                        <span className="font-semibold text-[var(--li-semibold)]">{firstName} {lastName}</span>
+                        <span className="text-[var(--li-text-secondary)]">{" commented on a post • "}</span>
+                        <EditableText
+                          ariaLabel="When"
+                          className="text-[var(--li-text-secondary)]"
+                          value={cmt.when}
+                          fallback="1mo"
+                          onChange={(v) => updateComment(cmt.id, { when: v })}
+                        />
+                      </p>
+                      <p className="text-sm mt-2">
+                        <EditableText
+                          ariaLabel="Comment body"
+                          value={cmt.body}
+                          fallback="Comment"
+                          onChange={(v) => updateComment(cmt.id, { body: v })}
+                          multiline
+                        />
+                      </p>
+                    </div>
+                    {showControls && (
+                      <button
+                        type="button"
+                        aria-label="Remove comment"
+                        onClick={() => removeComment(cmt.id)}
+                        className="flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
+                      >
+                        −
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <button className="-mx-6 -mb-6 border-t border-[var(--li-border)] py-3 text-center text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5 rounded-b-lg">
+            Show all →
+          </button>
+        </section>
+
+        {/* Experience — edited from the panel beside it */}
+        <div
+          className={`flex flex-col gap-4 lg:flex-row lg:items-start ${
+            showControls ? "lg:w-[calc(100%+516px)]" : ""
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            <SectionCard title="Experience" onAdd={addExperience} showControls={false}>
+              <EntryList
+                entries={experience}
+                fallbackBg="#1f2937"
+                logoNameField="subtitle"
+                titleLabel="Role"
+                subtitleLabel="Company"
+                removeLabel="Remove experience"
+                targetType="experience"
+                showControls={false}
+                readOnly
+                onLogoClick={openLogoModal}
+                onUpdate={updateExperience}
+                onRemove={removeExperience}
+              />
+            </SectionCard>
+          </div>
+          {showControls && (
+            <aside className="w-full lg:w-[500px] lg:shrink-0">
+              <ExperiencePanel
+                entries={experience}
+                onAdd={addExperience}
+                onUpdate={updateExperience}
+                onRemove={removeExperience}
+                onReorder={reorderExperience}
+                onLogoClick={openLogoModal}
+              />
+            </aside>
+          )}
+        </div>
+
+        {/* Education */}
+        <SectionCard title="Education" onAdd={addEducation} showControls={showControls}>
+          <EntryList
+            entries={education}
+            fallbackBg="#facc15"
+            logoNameField="title"
+            titleLabel="School"
+            subtitleLabel="Field of study"
+            removeLabel="Remove education"
+            targetType="education"
+            showControls={showControls}
+            onLogoClick={openLogoModal}
+            onUpdate={updateEducation}
+            onRemove={removeEducation}
+          />
+        </SectionCard>
+      </main>
 
       {logoModal && (
         <LogoModal
@@ -592,6 +617,6 @@ export default function Profile() {
           onApply={applyLogoResult}
         />
       )}
-    </main>
+    </div>
   );
 }
