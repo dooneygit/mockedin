@@ -11,6 +11,7 @@ export function ImageUpload({
   className,
   ariaLabel,
   bounds,
+  showHint = true,
 }: {
   src?: string;
   onChange: (dataUrl: string) => void;
@@ -18,6 +19,8 @@ export function ImageUpload({
   className?: string;
   ariaLabel: string;
   bounds: ImageBounds;
+  /** The "Click to upload" overlay; off for controls that already say what they do. */
+  showHint?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -36,9 +39,11 @@ export function ImageUpload({
       className={`group relative cursor-pointer overflow-hidden ${className ?? ""}`}
     >
       {children(src)}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
-        Click to upload
-      </span>
+      {showHint && (
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
+          Click to upload
+        </span>
+      )}
       <input
         ref={inputRef}
         type="file"

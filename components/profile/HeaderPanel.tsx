@@ -6,9 +6,10 @@ import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
 const fieldClass =
   "mt-1 w-full rounded-md border border-[var(--li-border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--li-blue)]/40";
 
+const uploadButtonClass =
+  "rounded-full border border-[var(--li-text-primary)] px-4 py-1.5 text-sm font-semibold text-[var(--li-text-primary)] hover:bg-black/5";
+
 export function HeaderPanel({
-  banner,
-  avatar,
   firstName,
   lastName,
   headline,
@@ -28,8 +29,6 @@ export function HeaderPanel({
   onShowFollowersChange,
   onShowConnectionsChange,
 }: {
-  banner?: string;
-  avatar?: string;
   firstName: string;
   lastName: string;
   headline: string;
@@ -53,44 +52,24 @@ export function HeaderPanel({
     <section className="li-card p-5" aria-label="Edit header">
       <h2 className="mb-3 text-lg font-semibold">Edit header</h2>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <ImageUpload
-          src={banner}
           onChange={onBannerChange}
           bounds={BANNER_BOUNDS}
-          ariaLabel="Upload banner image"
-          className="block h-16 w-64 shrink-0 rounded-md border border-[var(--li-border)]"
+          ariaLabel="Edit banner"
+          className={uploadButtonClass}
+          showHint={false}
         >
-          {(src) =>
-            src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={src} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full bg-gradient-to-br from-sky-300 via-sky-400 to-blue-500" />
-            )
-          }
+          {() => "Edit banner"}
         </ImageUpload>
         <ImageUpload
-          src={avatar}
           onChange={onAvatarChange}
           bounds={AVATAR_BOUNDS}
-          ariaLabel="Upload profile picture"
-          className="h-16 w-16 shrink-0 rounded-full border border-[var(--li-border)] bg-white"
+          ariaLabel="Edit photo"
+          className={uploadButtonClass}
+          showHint={false}
         >
-          {(src) =>
-            src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={src}
-                alt=""
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-200 text-xl text-zinc-500">
-                ?
-              </div>
-            )
-          }
+          {() => "Edit photo"}
         </ImageUpload>
       </div>
 
