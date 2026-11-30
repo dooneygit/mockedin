@@ -352,7 +352,10 @@ export default function Profile() {
               type="button"
               aria-label="Edit profile picture"
               onClick={() => setImageModal("avatar")}
-              className="group absolute -top-[96px] left-1 h-[164px] w-[164px] cursor-pointer overflow-hidden rounded-full border-4 border-white bg-white"
+              // `relative`, not `absolute`: the avatar stays in flow and is
+              // nudged up over the banner, which is what the row below's
+              // negative margin is measured against.
+              className="group relative -top-[96px] left-1 h-[164px] w-[164px] cursor-pointer overflow-hidden rounded-full border-4 border-white bg-white"
             >
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -366,7 +369,7 @@ export default function Profile() {
                   ?
                 </div>
               )}
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
                 Click to edit
               </span>
             </button>
