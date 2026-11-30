@@ -631,7 +631,7 @@ export default function Profile() {
         <aside
           aria-label="Editor panel"
           // Pinned just right of the profile column, offset down from the top.
-          className="mt-4 w-full space-y-2 lg:fixed lg:top-18 lg:right-[max(8px,calc(50%-648px))] lg:bottom-6 lg:mt-0 lg:w-[500px] lg:overflow-y-auto"
+          className="mt-4 w-full space-y-2 lg:fixed lg:top-18 lg:right-[max(8px,calc(50%-648px))] lg:bottom-6 lg:mt-0 lg:w-[500px] lg:overflow-y-auto lg:overscroll-contain"
         >
           <div className="flex items-center justify-end gap-2">
             {toggleButton}
