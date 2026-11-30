@@ -653,6 +653,7 @@ export default function Profile() {
             connections={connections}
             showFollowers={showFollowers}
             showConnections={showConnections}
+            about={about}
             onBannerChange={uploadBanner}
             onAvatarChange={uploadAvatar}
             onFirstNameChange={setFirstName}
@@ -663,6 +664,7 @@ export default function Profile() {
             onConnectionsChange={setConnections}
             onShowFollowersChange={setShowFollowers}
             onShowConnectionsChange={setShowConnections}
+            onAboutChange={setAbout}
           />
           <EntryPanel
             entries={experience}

@@ -18,6 +18,7 @@ export function HeaderPanel({
   connections,
   showFollowers,
   showConnections,
+  about,
   onBannerChange,
   onAvatarChange,
   onFirstNameChange,
@@ -28,6 +29,7 @@ export function HeaderPanel({
   onConnectionsChange,
   onShowFollowersChange,
   onShowConnectionsChange,
+  onAboutChange,
 }: {
   firstName: string;
   lastName: string;
@@ -37,6 +39,7 @@ export function HeaderPanel({
   connections: string;
   showFollowers: boolean;
   showConnections: boolean;
+  about: string;
   onBannerChange: (dataUrl: string) => void;
   onAvatarChange: (dataUrl: string) => void;
   onFirstNameChange: (v: string) => void;
@@ -47,10 +50,11 @@ export function HeaderPanel({
   onConnectionsChange: (v: string) => void;
   onShowFollowersChange: (v: boolean) => void;
   onShowConnectionsChange: (v: boolean) => void;
+  onAboutChange: (v: string) => void;
 }) {
   return (
-    <section className="li-card p-5" aria-label="Edit header">
-      <h2 className="mb-3 text-lg font-semibold">Edit header</h2>
+    <section className="li-card p-5" aria-label="Edit profile">
+      <h2 className="mb-3 text-lg font-semibold">Edit profile</h2>
 
       <div className="flex items-center gap-2">
         <ImageUpload
@@ -147,6 +151,15 @@ export function HeaderPanel({
             Show connections
           </label>
         </div>
+        <label className="block">
+          <span className="text-sm text-[var(--li-text-secondary)]">About</span>
+          <textarea
+            rows={3}
+            className={`${fieldClass} resize-y`}
+            value={about}
+            onChange={(e) => onAboutChange(e.target.value)}
+          />
+        </label>
       </div>
     </section>
   );
