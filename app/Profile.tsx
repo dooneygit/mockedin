@@ -517,24 +517,12 @@ export default function Profile() {
           <section className="li-card p-6 flex flex-col">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Activity</h2>
-              <div className="flex items-center gap-2">
-                {showControls && (
-                  <button
-                    type="button"
-                    aria-label="Add comment"
-                    onClick={addComment}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
-                  >
-                    +
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
-                >
-                  + Follow
-                </button>
-              </div>
+              <button
+                type="button"
+                className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
+              >
+                + Follow
+              </button>
             </div>
             <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
               <EditableText
@@ -582,16 +570,6 @@ export default function Profile() {
                           />
                         </p>
                       </div>
-                      {showControls && (
-                        <button
-                          type="button"
-                          aria-label="Remove comment"
-                          onClick={() => removeComment(cmt.id)}
-                          className="flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
-                        >
-                          −
-                        </button>
-                      )}
                     </div>
                   </div>
                 ))}
