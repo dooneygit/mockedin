@@ -9,8 +9,7 @@ import { EntryLogo } from "@/components/profile/EntryLogo";
 import { EntryPanel } from "@/components/profile/EntryPanel";
 import { HeaderPanel } from "@/components/profile/HeaderPanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
-import { ImageUpload } from "@/components/profile/ImageUpload";
-import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
+import { ImageModal } from "@/components/profile/ImageModal";
 import { Logo } from "@/components/profile/Logo";
 import { LogoModal } from "@/components/profile/LogoModal";
 import { ProfileSwitcher } from "@/components/profile/ProfileSwitcher";
@@ -116,6 +115,7 @@ export default function Profile() {
     useState<CommentEntry[]>(defaultComments);
 
   const [logoModal, setLogoModal] = useState<LogoTarget | null>(null);
+  const [imageModal, setImageModal] = useState<"banner" | "avatar" | null>(null);
   const [showControls, setShowControls] = useState(true);
   const [warning, setWarning] = useState<string | null>(null);
 
@@ -248,6 +248,17 @@ export default function Profile() {
     uploadImage({ ...mockupState, avatar }, () => setAvatar(avatar));
   }
 
+  /** Removing drops back to the placeholder default the profile starts with. */
+  function removeBanner() {
+    setBanner(defaults.banner);
+    setWarning(null);
+  }
+
+  function removeAvatar() {
+    setAvatar(defaults.avatar);
+    setWarning(null);
+  }
+
   function handleLogoModalUpload(logo: string) {
     if (!logoModal) return;
     const { type, id } = logoModal;
@@ -319,46 +330,46 @@ export default function Profile() {
 
         {/* Profile header card */}
         <section className="li-card overflow-hidden">
-          <ImageUpload
-            src={banner}
-            onChange={uploadBanner}
-            bounds={BANNER_BOUNDS}
-            ariaLabel="Upload banner image"
-            className="block w-full aspect-[4/1]"
+          <button
+            type="button"
+            aria-label="Edit banner image"
+            onClick={() => setImageModal("banner")}
+            className="group relative block w-full aspect-[4/1] cursor-pointer overflow-hidden"
           >
-            {(src) =>
-              src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="h-full w-full bg-gradient-to-br from-sky-300 via-sky-400 to-blue-500" />
-              )
-            }
-          </ImageUpload>
+            {banner ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={banner} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="h-full w-full bg-gradient-to-br from-sky-300 via-sky-400 to-blue-500" />
+            )}
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
+              Click to edit
+            </span>
+          </button>
 
           <div className="px-6 pb-5 relative">
-            <ImageUpload
-              src={avatar}
-              onChange={uploadAvatar}
-              bounds={AVATAR_BOUNDS}
-              ariaLabel="Upload profile picture"
-              className="absolute -top-[96px] left-1 h-[164px] w-[164px] rounded-full border-4 border-white bg-white"
+            <button
+              type="button"
+              aria-label="Edit profile picture"
+              onClick={() => setImageModal("avatar")}
+              className="group absolute -top-[96px] left-1 h-[164px] w-[164px] cursor-pointer overflow-hidden rounded-full border-4 border-white bg-white"
             >
-              {(src) =>
-                src ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-full w-full rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full rounded-full bg-zinc-200 flex items-center justify-center text-4xl text-zinc-500">
-                    ?
-                  </div>
-                )
-              }
-            </ImageUpload>
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatar}
+                  alt=""
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                <div className="h-full w-full rounded-full bg-zinc-200 flex items-center justify-center text-4xl text-zinc-500">
+                  ?
+                </div>
+              )}
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white text-xs opacity-0 transition-opacity group-hover:opacity-100">
+                Click to edit
+              </span>
+            </button>
 
             <div className="flex justify-between gap-6 mt-[-67]">
               <div className="min-w-0 flex-1">
@@ -662,8 +673,8 @@ export default function Profile() {
             showFollowers={showFollowers}
             showConnections={showConnections}
             about={about}
-            onBannerChange={uploadBanner}
-            onAvatarChange={uploadAvatar}
+            onEditBanner={() => setImageModal("banner")}
+            onEditAvatar={() => setImageModal("avatar")}
             onFirstNameChange={setFirstName}
             onLastNameChange={setLastName}
             onHeadlineChange={setHeadline}
@@ -715,6 +726,28 @@ export default function Profile() {
             onLogoClick={openLogoModal}
           />
         </aside>
+      )}
+
+      {imageModal === "banner" && (
+        <ImageModal
+          kind="banner"
+          src={banner}
+          isDefault={banner === defaults.banner}
+          onUpload={uploadBanner}
+          onRemove={removeBanner}
+          onClose={() => setImageModal(null)}
+        />
+      )}
+
+      {imageModal === "avatar" && (
+        <ImageModal
+          kind="avatar"
+          src={avatar}
+          isDefault={avatar === defaults.avatar}
+          onUpload={uploadAvatar}
+          onRemove={removeAvatar}
+          onClose={() => setImageModal(null)}
+        />
       )}
 
       {logoModal && (

@@ -1,8 +1,5 @@
 "use client";
 
-import { ImageUpload } from "@/components/profile/ImageUpload";
-import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
-
 const fieldClass =
   "mt-1 w-full rounded-md border border-[var(--li-border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--li-blue)]/40";
 
@@ -19,8 +16,8 @@ export function HeaderPanel({
   showFollowers,
   showConnections,
   about,
-  onBannerChange,
-  onAvatarChange,
+  onEditBanner,
+  onEditAvatar,
   onFirstNameChange,
   onLastNameChange,
   onHeadlineChange,
@@ -40,8 +37,8 @@ export function HeaderPanel({
   showFollowers: boolean;
   showConnections: boolean;
   about: string;
-  onBannerChange: (dataUrl: string) => void;
-  onAvatarChange: (dataUrl: string) => void;
+  onEditBanner: () => void;
+  onEditAvatar: () => void;
   onFirstNameChange: (v: string) => void;
   onLastNameChange: (v: string) => void;
   onHeadlineChange: (v: string) => void;
@@ -57,24 +54,12 @@ export function HeaderPanel({
       <h2 className="mb-3 text-lg font-semibold">Edit profile</h2>
 
       <div className="flex items-center gap-2">
-        <ImageUpload
-          onChange={onBannerChange}
-          bounds={BANNER_BOUNDS}
-          ariaLabel="Edit banner"
-          className={uploadButtonClass}
-          showHint={false}
-        >
-          {() => "Edit banner"}
-        </ImageUpload>
-        <ImageUpload
-          onChange={onAvatarChange}
-          bounds={AVATAR_BOUNDS}
-          ariaLabel="Edit photo"
-          className={uploadButtonClass}
-          showHint={false}
-        >
-          {() => "Edit photo"}
-        </ImageUpload>
+        <button type="button" onClick={onEditBanner} className={uploadButtonClass}>
+          Edit banner
+        </button>
+        <button type="button" onClick={onEditAvatar} className={uploadButtonClass}>
+          Edit photo
+        </button>
       </div>
 
       <div className="mt-4 space-y-4">
