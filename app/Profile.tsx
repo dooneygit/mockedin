@@ -6,6 +6,7 @@ import { EditableText } from "@/components/profile/EditableText";
 import { EntryList } from "@/components/profile/EntryList";
 import { EntryLogo } from "@/components/profile/EntryLogo";
 import { EntryPanel } from "@/components/profile/EntryPanel";
+import { HeaderPanel } from "@/components/profile/HeaderPanel";
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@/components/profile/icons";
 import { ImageUpload } from "@/components/profile/ImageUpload";
 import { AVATAR_BOUNDS, BANNER_BOUNDS } from "@/lib/imageResize";
@@ -421,24 +422,6 @@ export default function Profile() {
                       </>
                     )}
                   </div>
-                  {showControls && (
-                    <div className="flex gap-3 text-xs text-[var(--li-text-secondary)] shrink-0 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => { if (showConnections) setShowFollowers((v) => !v); }}
-                        className="hover:underline font-semibold text-[var(--li-text-secondary)]"
-                      >
-                        Toggle followers
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { if (showFollowers) setShowConnections((v) => !v); }}
-                        className="hover:underline font-semibold text-[var(--li-text-secondary)]"
-                      >
-                        Toggle connections
-                      </button>
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-4 flex gap-2 flex-wrap">
@@ -660,6 +643,28 @@ export default function Profile() {
             onCreate={createProfile}
             onRename={renameProfile}
             onRemove={removeProfile}
+          />
+          <HeaderPanel
+            banner={banner}
+            avatar={avatar}
+            firstName={firstName}
+            lastName={lastName}
+            headline={headline}
+            location={location}
+            followers={followers}
+            connections={connections}
+            showFollowers={showFollowers}
+            showConnections={showConnections}
+            onBannerChange={uploadBanner}
+            onAvatarChange={uploadAvatar}
+            onFirstNameChange={setFirstName}
+            onLastNameChange={setLastName}
+            onHeadlineChange={setHeadline}
+            onLocationChange={setLocation}
+            onFollowersChange={setFollowers}
+            onConnectionsChange={setConnections}
+            onShowFollowersChange={setShowFollowers}
+            onShowConnectionsChange={setShowConnections}
           />
           <EntryPanel
             entries={experience}
