@@ -27,6 +27,7 @@ export type MockupState = {
   showFollowers: boolean;
   showConnections: boolean;
   about: string;
+  showActivity: boolean;
   experience: Entry[];
   education: Entry[];
   comments: CommentEntry[];

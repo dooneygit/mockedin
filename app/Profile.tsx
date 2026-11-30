@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ActivityPanel } from "@/components/profile/ActivityPanel";
 import { EditableText } from "@/components/profile/EditableText";
 import { EntryList } from "@/components/profile/EntryList";
 import { EntryLogo } from "@/components/profile/EntryLogo";
@@ -67,6 +68,7 @@ const defaults = {
   showFollowers: true,
   showConnections: true,
   about: "About",
+  showActivity: true,
 };
 
 function defaultMockupState(): MockupState {
@@ -92,6 +94,7 @@ export default function Profile() {
   const [showConnections, setShowConnections] = useState(defaults.showConnections);
 
   const [about, setAbout] = useState(defaults.about);
+  const [showActivity, setShowActivity] = useState(defaults.showActivity);
 
   const {
     entries: experience,
@@ -128,6 +131,7 @@ export default function Profile() {
     showFollowers,
     showConnections,
     about,
+    showActivity,
     experience,
     education,
     comments,
@@ -145,6 +149,8 @@ export default function Profile() {
     setShowFollowers(s.showFollowers);
     setShowConnections(s.showConnections);
     setAbout(s.about);
+    // Profiles saved before this flag existed have no value; they keep the card.
+    setShowActivity(s.showActivity ?? true);
     resetExperience(s.experience);
     resetEducation(s.education);
     setComments(s.comments);
@@ -493,93 +499,95 @@ export default function Profile() {
         </section>
 
         {/* Activity */}
-        <section className="li-card p-6 flex flex-col">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Activity</h2>
-            <div className="flex items-center gap-2">
-              {showControls && (
+        {showActivity && (
+          <section className="li-card p-6 flex flex-col">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Activity</h2>
+              <div className="flex items-center gap-2">
+                {showControls && (
+                  <button
+                    type="button"
+                    aria-label="Add comment"
+                    onClick={addComment}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
+                  >
+                    +
+                  </button>
+                )}
                 <button
                   type="button"
-                  aria-label="Add comment"
-                  onClick={addComment}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
+                  className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
                 >
-                  +
+                  + Follow
                 </button>
-              )}
-              <button
-                type="button"
-                className="rounded-full border border-[var(--li-blue)] text-[var(--li-blue)] font-semibold text-sm px-4 py-1 hover:bg-[var(--li-blue)]/10"
-              >
-                + Follow
-              </button>
+              </div>
             </div>
-          </div>
-          <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
-            <EditableText
-              ariaLabel="Follower count"
-              value={followers}
-              fallback="0"
-              onChange={setFollowers}
-            />{" "}
-            followers
-          </p>
-          {comments.length === 0 ? (
-            <>
-              <h2 className="text-xl font-semibold">{firstName} has not made recent posts</h2>
-              <p className="mb-4 text-sm">
-                Recent posts {firstName} shares will be displayed here.
-              </p>
-            </>
-          ) : (
-            <div className="mt-5 space-y-5">
-              {comments.map((cmt, i) => (
-                <div key={cmt.id}>
-                  {i > 0 && (
-                    <hr style={{ border: "none", borderTop: "1px solid #e9e5df" }} className="mb-6" />
-                  )}
-                  <div className="flex gap-3 mb-6">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs">
-                        <span className="font-semibold text-[var(--li-semibold)]">{firstName} {lastName}</span>
-                        <span className="text-[var(--li-text-secondary)]">{" commented on a post • "}</span>
-                        <EditableText
-                          ariaLabel="When"
-                          className="text-[var(--li-text-secondary)]"
-                          value={cmt.when}
-                          fallback="1mo"
-                          onChange={(v) => updateComment(cmt.id, { when: v })}
-                        />
-                      </p>
-                      <p className="text-sm mt-2">
-                        <EditableText
-                          ariaLabel="Comment body"
-                          value={cmt.body}
-                          fallback="Comment"
-                          onChange={(v) => updateComment(cmt.id, { body: v })}
-                          multiline
-                        />
-                      </p>
-                    </div>
-                    {showControls && (
-                      <button
-                        type="button"
-                        aria-label="Remove comment"
-                        onClick={() => removeComment(cmt.id)}
-                        className="flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
-                      >
-                        −
-                      </button>
+            <p className="mt-1 text-sm text-[var(--li-text-secondary)]">
+              <EditableText
+                ariaLabel="Follower count"
+                value={followers}
+                fallback="0"
+                onChange={setFollowers}
+              />{" "}
+              followers
+            </p>
+            {comments.length === 0 ? (
+              <>
+                <h2 className="text-xl font-semibold">{firstName} has not made recent posts</h2>
+                <p className="mb-4 text-sm">
+                  Recent posts {firstName} shares will be displayed here.
+                </p>
+              </>
+            ) : (
+              <div className="mt-5 space-y-5">
+                {comments.map((cmt, i) => (
+                  <div key={cmt.id}>
+                    {i > 0 && (
+                      <hr style={{ border: "none", borderTop: "1px solid #e9e5df" }} className="mb-6" />
                     )}
+                    <div className="flex gap-3 mb-6">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs">
+                          <span className="font-semibold text-[var(--li-semibold)]">{firstName} {lastName}</span>
+                          <span className="text-[var(--li-text-secondary)]">{" commented on a post • "}</span>
+                          <EditableText
+                            ariaLabel="When"
+                            className="text-[var(--li-text-secondary)]"
+                            value={cmt.when}
+                            fallback="1mo"
+                            onChange={(v) => updateComment(cmt.id, { when: v })}
+                          />
+                        </p>
+                        <p className="text-sm mt-2">
+                          <EditableText
+                            ariaLabel="Comment body"
+                            value={cmt.body}
+                            fallback="Comment"
+                            onChange={(v) => updateComment(cmt.id, { body: v })}
+                            multiline
+                          />
+                        </p>
+                      </div>
+                      {showControls && (
+                        <button
+                          type="button"
+                          aria-label="Remove comment"
+                          onClick={() => removeComment(cmt.id)}
+                          className="flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-2xl text-[var(--li-text-primary)] hover:bg-black/5"
+                        >
+                          −
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-          <button className="-mx-6 -mb-6 border-t border-[var(--li-border)] py-3 text-center text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5 rounded-b-lg">
-            Show all →
-          </button>
-        </section>
+                ))}
+              </div>
+            )}
+            <button className="-mx-6 -mb-6 border-t border-[var(--li-border)] py-3 text-center text-sm font-semibold text-[var(--li-text-secondary)] hover:bg-black/5 rounded-b-lg">
+              Show all →
+            </button>
+          </section>
+        )}
 
         {/* Experience — edited from the fixed editor panel */}
         <SectionCard title="Experience" onAdd={addExperience} showControls={false}>
@@ -665,6 +673,16 @@ export default function Profile() {
             onShowFollowersChange={setShowFollowers}
             onShowConnectionsChange={setShowConnections}
             onAboutChange={setAbout}
+          />
+          <ActivityPanel
+            comments={comments}
+            followers={followers}
+            showActivity={showActivity}
+            onFollowersChange={setFollowers}
+            onShowActivityChange={setShowActivity}
+            onAdd={addComment}
+            onUpdate={updateComment}
+            onRemove={removeComment}
           />
           <EntryPanel
             entries={experience}
